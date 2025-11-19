@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Match Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <script src="/static/auth.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(145deg, #0f172a, #1e293b);
+            color: white;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .floating-bg {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 122, 0, 0.3), transparent);
+            animation: floatAnim 6s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        .circle1 {
+            width: 200px;
+            height: 200px;
+            top: 10%;
+            left: 5%;
+        }
+
+        .circle2 {
+            width: 250px;
+            height: 250px;
+            bottom: 10%;
+            right: 5%;
+        }
+
+        @keyframes floatAnim {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            background-color: rgba(30, 41, 59, 0.95);
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 0 20px rgba(255, 122, 0, 0.4);
+            max-width: 900px;
+            margin: auto;
+        }
+
+        h1,
+        h2,
+        h3 {
+            color: #fbbf24;
+            text-shadow: 1px 1px 3px black;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border: 1px solid #475569;
+            text-align: left;
+            color: #f1f5f9;
+        }
+
+        th {
+            background-color: #334155;
+            color: #fbbf24;
+        }
+
+        p {
+            color: #e2e8f0;
+            font-size: 1rem;
+        }
+        .button-container {
+         margin-top: 40px;
+         display: flex;
+          justify-content: center;
+         gap: 20px;
+}
+
+    </style>
+</head>
+
+<body>
+    <!-- Animated Background Circles -->
+    <div class="floating-bg circle1"></div>
+    <div class="floating-bg circle2"></div>
+
+    <div class="container text-center">
+    <h1>{{.Match.Data.TeamA.Name}} vs {{.Match.Data.TeamB.Name}}</h1>
+    <h2>Score: {{.Match.Data.TeamA.Score}} - {{.Match.Data.TeamB.Score}}</h2>
+    <!-- Debug info -->
+    <div style="display: none">
+        TeamA Score Type: {{printf "%T" .Match.Data.TeamA.Score}}
+        TeamA Score Value: {{printf "%v" .Match.Data.TeamA.Score}}
+        TeamB Score Type: {{printf "%T" .Match.Data.TeamB.Score}}
+        TeamB Score Value: {{printf "%v" .Match.Data.TeamB.Score}}
+    </div>
+    <h4>
+        Winner:
+        {{$teamAScore := .Match.Data.TeamA.Score}}
+        {{$teamBScore := .Match.Data.TeamB.Score}}
+        {{if eq $teamAScore $teamBScore}}
+            Tie
+        {{else if gt (printf "%d" $teamAScore) (printf "%d" $teamBScore)}}
+            {{.Match.Data.TeamA.Name}}
+        {{else}}
+            {{.Match.Data.TeamB.Name}}
+        {{end}}
+    </h4>
+
+    <h3>Player Stats</h3>
+    
+
+
+      <h3>{{.Match.Data.TeamA.Name}} Players</h3>
+<div class="row mt-3">
+  {{range $index, $p := .PlayerStats}}
+    {{if lt $index 7}}
+    <div class="col-md-4 mb-4">
+      <div class="card bg-dark text-white border-warning h-100 shadow">
+        <div class="card-body">
+          <h5 class="card-title text-warning">{{$p.Stat.Name}}</h5>
+          <p class="card-text">
+            <strong>Raid Points:</strong> {{$p.Stat.RaidPoints}}<br>
+            <strong>Defence Points:</strong> {{$p.Stat.DefencePoints}}<br>
+            <strong>Total Points:</strong> {{$p.Stat.TotalPoints}}<br>
+          </p>
+        </div>
+      </div>
+    </div>
+    {{end}}
+  {{end}}
+</div>
+
+<h3>{{.Match.Data.TeamB.Name}} Players</h3>
+<div class="row mt-3">
+  {{range $index, $p := .PlayerStats}}
+    {{if and (ge $index 7) (lt $index 14)}}
+    <div class="col-md-4 mb-4">
+      <div class="card bg-dark text-white border-warning h-100 shadow">
+        <div class="card-body">
+          <h5 class="card-title text-warning">{{$p.Stat.Name}}</h5>
+          <p class="card-text">
+            <strong>Raid Points:</strong> {{$p.Stat.RaidPoints}}<br>
+            <strong>Defence Points:</strong> {{$p.Stat.DefencePoints}}<br>
+            <strong>Total Points:</strong> {{$p.Stat.TotalPoints}}<br>
+          </p>
+        </div>
+      </div>
+    </div>
+    {{end}}
+  {{end}}
+</div>
+
+
+
+        <!-- <h3 class="mt-4">Last Raid Details</h3>
+        <p>
+            <strong>Type:</strong> {{.RaidDetails.Type}}<br />
+            <strong>Raider:</strong> {{.RaidDetails.Raider}}<br />
+            <strong>Points Gained:</strong> {{.RaidDetails.PointsGained}}
+        </p> -->
+    </div>
+    <div class="button-container">
+    <a href="#" id="homeBtn" class="btn btn-warning">Home</a>
+    <a href="#" id="startOtherMatch" class="btn btn-outline-warning">Start Other Match</a>
+</div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            function getUserInfo() {
+                const token = getValidToken();
+                if (!token) {
+                    window.location.href = '/login';
+                    return null;
+                }
+                const userId = getUserIdFromToken();
+                const playerName = localStorage.getItem('playerName') || 'Player';
+                return { token, userId, playerName };
+            }
+
+            const homeBtn = document.getElementById('homeBtn');
+            if (homeBtn) {
+                homeBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const userInfo = getUserInfo();
+                    if (!userInfo) return;
+                    window.location.href = `/home1/${userInfo.userId}?name=${encodeURIComponent(userInfo.playerName)}&token=${encodeURIComponent(userInfo.token)}`;
+                });
+            }
+
+            const startOtherMatchBtn = document.getElementById('startOtherMatch');
+            if (startOtherMatchBtn) {
+                startOtherMatchBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const userInfo = getUserInfo();
+                    if (!userInfo) return;
+                    window.location.href = `/selectteams/${userInfo.userId}?token=${encodeURIComponent(userInfo.token)}`;
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>
